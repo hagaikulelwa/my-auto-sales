@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b63"><link rel="manifest" href="manifest.webmanifest">
+<title>My Auto Sales</title>
+<style>
+:root{--blue:#123b63;--light:#f2f5f9;--green:#16834a}*{box-sizing:border-box}
+body{margin:0;font:16px system-ui,Arial;background:var(--light);color:#17212b}
+header{background:var(--blue);color:white;padding:20px 16px}header h1{margin:0;font-size:23px}
+nav{display:flex;gap:8px;overflow:auto;padding:10px;background:white;position:sticky;top:0}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:10px 14px;background:#e8edf3}
+nav button.active{background:var(--blue);color:white}
+main{padding:14px;max-width:850px;margin:auto}.panel{background:white;border-radius:14px;padding:16px;margin:0 0 14px;box-shadow:0 2px 8px #0000000b}
+h2{font-size:19px;margin:0 0 12px}label{display:block;font-size:13px;font-weight:650;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd3dd;border-radius:8px;font:inherit;background:white}
+textarea{min-height:75px}button.primary{background:var(--blue);color:white;border:0;border-radius:8px;padding:11px 15px;font-weight:650}
+button.green{background:var(--green);color:white;border:0;border-radius:8px;padding:10px 13px}
+button.danger{background:#fff0f0;color:#a11;border:1px solid #f0caca;border-radius:8px;padding:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.item{border-top:1px solid #e6eaf0;padding:12px 0}
+.small{color:#627080;font-size:13px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#eef4fa;padding:14px;border-radius:10px}.stat strong{font-size:24px;display:block}
+.hidden{display:none}.match{background:#f6faf7;border-left:4px solid #16834a;padding:10px;margin:8px 0}
+</style></head>
+<body>
+<header><h1>My Auto Sales</h1><div>BE FORWARD personal sales assistant</div></header>
+<nav id="nav">
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="customers">Customers</button>
+<button data-tab="vehicles">Vehicles</button><button data-tab="matches">Smart matches</button><button data-tab="settings">Backup</button>
+</nav><main>
+<section id="dashboard" class="tab">
+<div class="panel"><h2>Sales overview</h2><div class="stats">
+<div class="stat"><strong id="countCustomers">0</strong><span>Customers</span></div>
+<div class="stat"><strong id="countVehicles">0</strong><span>Vehicles</span></div>
+<div class="stat"><strong id="countFollow">0</strong><span>Follow-ups due</span></div>
+<div class="stat"><strong id="countSold">0</strong><span>Sold</span></div></div></div>
+<div class="panel"><h2>Getting started</h2><p>Add customers, save vehicles from BE FORWARD, then use Smart matches to find suitable vehicles for customers.</p><p class="small">Your information is saved in this browser on this phone. Export a backup regularly.</p></div>
+<div class="panel"><h2>Upcoming follow-ups</h2><div id="followList"></div></div>
+</section>
+<section id="customers" class="tab hidden">
+<div class="panel"><h2>Add customer</h2><form id="customerForm">
+<label>Customer name</label><input id="cname" required>
+<label>WhatsApp phone number (include country code)</label><input id="cphone" placeholder="e.g. 26097XXXXXXX" required>
+<label>Preferred make/model</label><input id="cpref" placeholder="e.g. Toyota Noah">
+<label>Budget (USD)</label><input id="cbudget" type="number" min="0">
+<label>Preferred vehicle type / notes</label><textarea id="cnotes"></textarea>
+<label>Next follow-up date</label><input id="cfollow" type="date">
+<button class="primary" type="submit">Save customer</button></form></div>
+<div class="panel"><h2>Customer list</h2><div id="customerList"></div></div>
+</section>
+<section id="vehicles" class="tab hidden">
+<div class="panel"><h2>Add BE FORWARD vehicle</h2><form id="vehicleForm">
+<label>BE FORWARD stock reference</label><input id="vref" placeholder="Stock reference">
+<label>Vehicle name</label><input id="vname" placeholder="e.g. Toyota Probox 2020" required>
+<label>Price (USD)</label><input id="vprice" type="number" min="0">
+<label>Engine (cc)</label><input id="vengine" type="number" min="0">
+<label>Fuel</label><select id="vfuel"><option value="">Choose</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Other</option></select>
+<label>BE FORWARD vehicle page URL</label><input id="vurl" type="url" placeholder="https://www.beforward.jp/...">
+<label>Photo URL (optional)</label><input id="vphoto" type="url">
+<label>Status</label><select id="vstatus"><option>Available</option><option>On offer</option><option>Sold</option></select>
+<button class="primary" type="submit">Save vehicle</button></form>
+<p class="small">This version stores the stock reference and link. It does not automatically retrieve live BE FORWARD stock details.</p></div>
+<div class="panel"><h2>Vehicle inventory</h2><div id="vehicleList"></div></div>
+</section>
+<section id="matches" class="tab hidden"><div class="panel"><h2>Customer–vehicle matching</h2><p class="small">Matches are suggestions based on preferred make/model and budget.</p><div id="matchList"></div></div></section>
+<section id="settings" class="tab hidden"><div class="panel"><h2>Backup and restore</h2>
+<p>Export your customers and vehicles to a backup file. Keep it somewhere safe.</p>
+<div class="actions"><button class="primary" id="exportBtn">Download backup</button><label style="margin:0"><input type="file" id="importFile" accept=".json,application/json"></label></div>
+<p class="small">Data is stored on this device/browser only. Clearing browser data may erase it.</p></div>
+<div class="panel"><h2>Seller details</h2><label>Your name</label><input id="sellerName" placeholder="Your name"><label>WhatsApp number</label><input id="sellerPhone" placeholder="260..."><button class="primary" id="saveSeller">Save details</button></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let db=JSON.parse(localStorage.getItem('mas_db')||'{"customers":[],"vehicles":[],"seller":{}}');
+function save(){localStorage.setItem('mas_db',JSON.stringify(db));render()}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function wa(phone,msg){let p=phone.replace(/\D/g,'');return 'https://wa.me/'+p+'?text='+encodeURIComponent(msg)}
+function render(){
+$('countCustomers').textContent=db.customers.length;$('countVehicles').textContent=db.vehicles.length;
+$('countSold').textContent=db.vehicles.filter(v=>v.status==='Sold').length;
+const today=new Date().toISOString().slice(0,10),due=db.customers.filter(c=>c.follow&&c.follow<=today);
+$('countFollow').textContent=due.length;
+$('customerList').innerHTML=db.customers.map((c,i)=>`<div class="item"><b>${esc(c.name)}</b><div>${esc(c.phone)} · ${esc(c.pref||'No preference')} · Budget: ${c.budget?'$'+c.budget:'Not set'}</div><div class="small">Follow-up: ${esc(c.follow||'Not set')} · ${esc(c.notes||'')}</div><div class="actions"><a href="${wa(c.phone,'Hello '+c.name+', I am following up on your vehicle enquiry. How can I assist you?')}" target="_blank"><button class="green">WhatsApp</button></a><button class="danger" onclick="del('customers',${i})">Delete</button></div></div>`).join('')||'<p class="small">No customers added yet.</p>';
+$('vehicleList').innerHTML=db.vehicles.map((v,i)=>`<div class="item"><b>${esc(v.name)}</b><div>${esc(v.ref||'No stock ref')} · ${v.price?'$'+v.price:'Price not set'} · ${esc(v.status)}</div><div class="small">${esc(v.engine||'')} cc · ${esc(v.fuel||'')} ${v.url?'· <a href="'+esc(v.url)+'" target="_blank">BE FORWARD link</a>':''}</div><div class="actions"><button class="danger" onclick="del('vehicles',${i})">Delete</button></div></div>`).join('')||'<p class="small">No vehicles added yet.</p>';
+$('followList').innerHTML=due.map(c=>`<div class="item">${esc(c.name)} — ${esc(c.follow)} <a href="${wa(c.phone,'Hello '+c.name+', just checking in about your vehicle search.')}" target="_blank">WhatsApp</a></div>`).join('')||'<p class="small">No follow-ups due today.</p>';
+let matches=[];db.customers.forEach(c=>db.vehicles.forEach(v=>{if(v.status==='Sold')return;let pref=(c.pref||'').toLowerCase(),name=v.name.toLowerCase();let textMatch=pref&& (name.includes(pref)||pref.split(/\s+/).some(w=>w.length>2&&name.includes(w)));let budgetMatch=!c.budget||!v.price||Number(v.price)<=Number(c.budget);if((textMatch||(!pref&&c.budget&&budgetMatch))&&budgetMatch)matches.push({c,v})}));
+$('matchList').innerHTML=matches.map(({c,v})=>`<div class="match"><b>${esc(v.name)}</b><div>Suggested for ${esc(c.name)} · ${v.price?'$'+v.price:'Price not set'}</div><a href="${wa(c.phone,'Hello '+c.name+', I found a vehicle you may like: '+v.name+(v.price?' at USD '+v.price:'')+'. Please let me know if you would like details.')}" target="_blank">Prepare WhatsApp message</a></div>`).join('')||'<p class="small">Add customer preferences and vehicles to see suggestions.</p>';
+}
+window.del=(type,i)=>{if(confirm('Delete this item?')){db[type].splice(i,1);save()}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
+$('customerForm').onsubmit=e=>{e.preventDefault();db.customers.push({name:$('cname').value,phone:$('cphone').value,pref:$('cpref').value,budget:$('cbudget').value,notes:$('cnotes').value,follow:$('cfollow').value});e.target.reset();save();};
+$('vehicleForm').onsubmit=e=>{e.preventDefault();db.vehicles.push({ref:$('vref').value,name:$('vname').value,price:$('vprice').value,engine:$('vengine').value,fuel:$('vfuel').value,url:$('vurl').value,photo:$('vphoto').value,status:$('vstatus').value});e.target.reset();save();};
+$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-auto-sales-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(x.customers&&x.vehicles){db=x;save();alert('Backup restored.')}else alert('Invalid backup file.')}catch{alert('Could not read backup file.')}};
+$('saveSeller').onclick=()=>{db.seller={name:$('sellerName').value,phone:$('sellerPhone').value};save();alert('Seller details saved.')};
+$('sellerName').value=db.seller.name||'';$('sellerPhone').value=db.seller.phone||'';render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
