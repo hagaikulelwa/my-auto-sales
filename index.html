@@ -103,4 +103,116 @@ $('importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].
 $('saveSeller').onclick=()=>{db.seller={name:$('sellerName').value,phone:$('sellerPhone').value};save();alert('Seller details saved.')};
 $('sellerName').value=db.seller.name||'';$('sellerPhone').value=db.seller.phone||'';render();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+// Import contacts from a CSV file
+document.getElementById('contactsFile').addEventListener('change', async function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const text = await file.text();
+
+  function parseCSV(input) {
+    const rows = [];
+    let row = [], value = '', quoted = false;
+
+    for (let i = 0; i < input.length; i++) {
+      const ch = input[i];
+
+      if (ch === '"' && quoted && input[i + 1] === '"') {
+        value += '"';
+        i++;
+      } else if (ch === '"') {
+        quoted = !quoted;
+      } else if (ch === ',' && !quoted) {
+        row.push(value.trim());
+        value = '';
+      } else if ((ch === '\n' || ch === '\r') && !quoted) {
+        if (ch === '\r' && input[i + 1] === '\n') i++;
+        row.push(value.trim());
+        if (row.some(x => x)) rows.push(row);
+        row = [];
+        value = '';
+      } else {
+        value += ch;
+      }
+    }
+
+    row.push(value.trim());
+    if (row.some(x => x)) rows.push(row);
+    return rows;
+  }
+
+  const rows = parseCSV(text);
+  if (rows.length < 2) {
+    alert('No contacts found in this CSV file.');
+    return;
+  }
+
+  const headers = rows[0].map(x => x.toLowerCase().replace(/^\uFEFF/, ''));
+  const nameCol = headers.findIndex(x => x.includes('name'));
+  const phoneCol = headers.findIndex(x => x.includes('phone'));
+
+  if (nameCol < 0 || phoneCol < 0) {
+    alert('Could not find Name and Phone columns.');
+    return;
+  }
+
+  const contacts = rows.slice(1).map(r => ({
+    name: r[nameCol] || '',
+    phone: r[phoneCol] || ''
+  })).filter(c => c.name && c.phone);
+
+  const preview = document.getElementById('contactPreview');
+
+  if (!contacts.length) {
+    preview.textContent = 'No usable contacts found.';
+    return;
+  }
+
+  preview.innerHTML = `
+    <p>${contacts.length} contacts found. Select customers to import.</p>
+    ${contacts.map((c, i) => `
+      <label style="display:block;padding:8px;border-bottom:1px solid #ddd">
+        <input type="checkbox" data-contact-index="${i}">
+        ${esc(c.name)} - ${esc(c.phone)}
+      </label>
+    `).join('')}
+    <button class="primary" id="addSelectedContacts">
+      Add selected customers
+    </button>
+  `;
+
+  document.getElementById('addSelectedContacts').onclick = function() {
+    const selected = preview.querySelectorAll(
+      'input[data-contact-index]:checked'
+    );
+
+    let added = 0;
+
+    selected.forEach(box => {
+      const c = contacts[Number(box.dataset.contactIndex)];
+      const phone = c.phone.trim();
+      const duplicate = db.customers.some(
+        old => old.phone.replace(/\s/g, '') === phone.replace(/\s/g, '')
+      );
+
+      if (!duplicate) {
+        db.customers.push({
+          name: c.name,
+          phone: phone,
+          pref: '',
+          budget: '',
+          notes: 'Imported from phone contacts',
+          follow: ''
+        });
+        added++;
+      }
+    });
+
+    save();
+    preview.textContent = added + ' customers added successfully.';
+    alert(added + ' customers imported. Existing duplicates were skipped.');
+  };
+});
+
 </script></body></html>
